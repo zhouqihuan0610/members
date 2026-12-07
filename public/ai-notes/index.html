@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="人工智能导论课程笔记：智能体、搜索、知识表示、概率推理、机器学习、深度学习与大语言模型。">
+  <meta name="theme-color" content="#0e7490">
+  <title>人工智能导论 · 课程笔记</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="返回首页">
+      <span class="brand-mark">AI</span>
+      <span>
+        <strong>人工智能导论</strong>
+        <small>课程笔记与复习手册</small>
+      </span>
+    </a>
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">
+      目录
+    </button>
+    <nav id="site-nav" class="site-nav" aria-label="章节导航">
+      <a href="#workspace">写笔记</a>
+      <a href="#map">知识地图</a>
+      <a href="#agents">智能体</a>
+      <a href="#search">搜索</a>
+      <a href="#probability">概率</a>
+      <a href="#learning">学习</a>
+      <a href="#llm">大模型</a>
+      <a href="#review">复习</a>
+    </nav>
+  </header>
+
+  <div class="reading-progress" aria-hidden="true">
+    <span id="reading-progress-bar"></span>
+  </div>
+
+  <main id="main">
+    <section id="top" class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">COURSE NOTES · 2026</p>
+        <h1>从“会计算”到<br><span>会感知、推理与学习</span></h1>
+        <p class="hero-intro">
+          一份面向课程学习与期末复习的人工智能笔记。用一条主线串起智能体、
+          搜索、知识表示、概率推理、机器学习和现代大模型。
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="#map">开始学习</a>
+          <a class="button secondary" href="notes/artificial-intelligence-course.md" download>下载 Markdown 笔记</a>
+        </div>
+        <dl class="hero-stats" aria-label="笔记概览">
+          <div><dt>10</dt><dd>核心模块</dd></div>
+          <div><dt>18</dt><dd>关键公式</dd></div>
+          <div><dt>24</dt><dd>自测问题</dd></div>
+        </dl>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <svg viewBox="0 0 460 460" role="img" aria-label="感知、搜索、学习与决策构成的人工智能闭环">
+          <defs>
+            <radialGradient id="ring-fill">
+              <stop offset="0" stop-color="#fffdf8" stop-opacity=".98"/>
+              <stop offset=".69" stop-color="#fffdf8" stop-opacity=".94"/>
+              <stop offset="1" stop-color="#dff3f2" stop-opacity=".45"/>
+            </radialGradient>
+            <linearGradient id="core-fill" x1=".15" y1=".1" x2=".9" y2=".95">
+              <stop offset="0" stop-color="#1594aa"/>
+              <stop offset="1" stop-color="#07566b"/>
+            </linearGradient>
+            <filter id="soft-shadow" x="-50%" y="-50%" width="200%" height="200%">
+              <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#07566b" flood-opacity=".24"/>
+            </filter>
+            <filter id="chip-shadow" x="-40%" y="-40%" width="180%" height="180%">
+              <feDropShadow dx="0" dy="7" stdDeviation="8" flood-color="#132a32" flood-opacity=".12"/>
+            </filter>
+          </defs>
+          <circle cx="230" cy="230" r="215" fill="url(#ring-fill)" stroke="#c7e2df"/>
+          <circle cx="230" cy="230" r="170" fill="none" stroke="#a7d5d2" stroke-dasharray="5 8"/>
+          <circle cx="230" cy="230" r="118" fill="none" stroke="#e6b3a5" stroke-opacity=".65"/>
+          <g fill="#dc6b4d">
+            <circle cx="230" cy="60" r="9"/>
+            <circle cx="399" cy="236" r="7"/>
+            <circle cx="229" cy="401" r="8"/>
+            <circle cx="61" cy="232" r="6"/>
+          </g>
+          <path d="M261 151c49 5 81 42 69 92-6 27-18 47-38 65-23 21-55 23-78 3-22-20-26-49-13-76 9-19 13-37 6-57-6-20 26-30 54-27Z" fill="url(#core-fill)" filter="url(#soft-shadow)"/>
+          <text x="230" y="265" fill="#fff" font-family="Georgia, serif" font-size="104" text-anchor="middle">π</text>
+          <g filter="url(#chip-shadow)">
+            <rect x="164" y="24" width="132" height="50" rx="25" fill="#fffdf8" stroke="#dce5e3"/>
+            <rect x="332" y="207" width="112" height="50" rx="25" fill="#fffdf8" stroke="#dce5e3"/>
+            <rect x="161" y="375" width="132" height="50" rx="25" fill="#fffdf8" stroke="#dce5e3"/>
+            <rect x="16" y="207" width="112" height="50" rx="25" fill="#fffdf8" stroke="#dce5e3"/>
+          </g>
+          <g fill="#132a32" font-family="'Microsoft YaHei', sans-serif" font-size="16" font-weight="700" text-anchor="middle">
+            <text x="230" y="56">感知</text>
+            <text x="388" y="239">搜索</text>
+            <text x="227" y="407">学习</text>
+            <text x="72" y="239">决策</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <div class="page-grid">
+      <aside class="toc" aria-label="页内目录">
+        <p class="toc-title">笔记目录</p>
+        <ol>
+          <li><a href="#workspace">个人笔记</a></li>
+          <li><a href="#map">知识地图</a></li>
+          <li><a href="#foundations">基本概念</a></li>
+          <li><a href="#agents">智能体与环境</a></li>
+          <li><a href="#search">搜索与规划</a></li>
+          <li><a href="#games">博弈与约束</a></li>
+          <li><a href="#knowledge">知识与逻辑</a></li>
+          <li><a href="#probability">不确定性推理</a></li>
+          <li><a href="#learning">机器学习</a></li>
+          <li><a href="#deep-learning">深度学习</a></li>
+          <li><a href="#llm">自然语言与大模型</a></li>
+          <li><a href="#ethics">可信人工智能</a></li>
+          <li><a href="#review">公式与复习</a></li>
+        </ol>
+      </aside>
+
+      <article class="notes">
+        <section id="workspace" class="chapter notebook-workspace">
+          <div class="workspace-heading">
+            <div>
+              <p class="chapter-kicker">我的空间 · 随时记录</p>
+              <h2>个人笔记工作台</h2>
+              <p>
+                在这里记录课堂内容、概念卡片、例题和复习清单。你可以随时新增、编辑和整理，
+                保存后的内容会自动留在当前浏览器中。
+              </p>
+            </div>
+            <button id="new-note-button" class="button primary write-button" type="button">
+              ＋ 新建笔记
+            </button>
+          </div>
+
+          <div class="local-storage-note">
+            <span aria-hidden="true">●</span>
+            <p>
+              笔记保存在本机浏览器，不会自动同步到云端。建议定期使用“导出备份”，
+              更换设备时再通过“导入备份”恢复。
+            </p>
+          </div>
+
+          <div class="note-toolbar" aria-label="笔记筛选与工具">
+            <label class="search-field">
+              <span class="sr-only">搜索笔记</span>
+              <input id="note-search" type="search" placeholder="搜索标题、内容或标签…" autocomplete="off">
+            </label>
+            <label class="filter-field">
+              <span class="sr-only">按分类筛选</span>
+              <select id="note-filter">
+                <option value="全部">全部分类</option>
+                <option value="课堂笔记">课堂笔记</option>
+                <option value="概念卡片">概念卡片</option>
+                <option value="例题">例题</option>
+                <option value="复习清单">复习清单</option>
+                <option value="项目想法">项目想法</option>
+                <option value="其他">其他</option>
+              </select>
+            </label>
+            <div class="toolbar-actions">
+              <button id="export-notes-button" class="tool-button" type="button">导出 Markdown</button>
+              <button id="export-backup-button" class="tool-button" type="button">导出备份</button>
+              <button id="import-backup-button" class="tool-button" type="button">导入备份</button>
+              <input id="import-file" type="file" accept=".json,application/json" hidden>
+            </div>
+          </div>
+
+          <div class="note-summary">
+            <p id="note-count">还没有个人笔记</p>
+            <p id="note-status" class="note-status" role="status" aria-live="polite"></p>
+          </div>
+
+          <div id="note-empty-state" class="note-empty-state">
+            <div class="empty-symbol" aria-hidden="true">✎</div>
+            <h3>从第一条笔记开始</h3>
+            <p>记下今天课上的一个概念、一道例题，或者还没想明白的问题。</p>
+            <button id="empty-new-note-button" class="button secondary" type="button">新建一条笔记</button>
+          </div>
+
+          <div id="note-list" class="note-list" aria-live="polite"></div>
+        </section>
+
+        <section id="map" class="chapter overview">
+          <p class="chapter-kicker">00 · 总览</p>
+          <h2>一张图理解人工智能</h2>
+          <p>
+            人工智能不是单一算法，而是一组让机器在环境中获取信息、表示知识、做出判断并采取行动的方法。
+            课程中的经典方法与现代方法，可以放在同一个“感知—表示—推理—学习—行动”闭环里理解。
+          </p>
+          <div class="pipeline" aria-label="人工智能系统流程">
+            <div><b>01</b><strong>感知</strong><span>图像、文本、传感器</span></div>
+            <i aria-hidden="true">→</i>
+            <div><b>02</b><strong>表示</strong><span>状态、特征、概率</span></div>
+            <i aria-hidden="true">→</i>
+            <div><b>03</b><strong>推理</strong><span>搜索、逻辑、预测</span></div>
+            <i aria-hidden="true">→</i>
+            <div><b>04</b><strong>行动</strong><span>决策、控制、生成</span></div>
+          </div>
+          <div class="callout insight">
+            <strong>贯穿全课的问题</strong>
+            <p>给定环境信息和目标，如何选择一种可计算的方法，使智能体在有限时间、数据和算力下获得尽可能好的结果？</p>
+          </div>
+          <div class="concept-grid">
+            <div class="concept-card">
+              <span class="tag blue">经典 AI</span>
+              <h3>符号与搜索</h3>
+              <p>假设问题可以被清晰表示，通过搜索、逻辑和规划寻找解。</p>
+            </div>
+            <div class="concept-card">
+              <span class="tag coral">现代 AI</span>
+              <h3>数据与学习</h3>
+              <p>从样本中估计规律，以概率预测和神经网络完成感知与生成。</p>
+            </div>
+            <div class="concept-card">
+              <span class="tag green">交汇点</span>
+              <h3>表示 + 学习</h3>
+              <p>好的表示降低推断难度；大数据与强算力让表示本身也可以被学习。</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="foundations" class="chapter">
+          <p class="chapter-kicker">01 · 基本概念</p>
+          <h2>人工智能、机器学习与深度学习</h2>
+          <div class="definition">
+            <p>
+              <strong>人工智能（AI）</strong>是研究如何构造能表现出智能行为的系统的学科。
+              <strong>机器学习（ML）</strong>是 AI 的一个分支，研究如何从数据中自动改进模型。
+              <strong>深度学习（DL）</strong>是机器学习的子领域，使用多层神经网络学习分层表示。
+            </p>
+          </div>
+          <div class="venn" aria-label="人工智能、机器学习与深度学习包含关系">
+            <div class="venn-ai"><b>人工智能</b><span>规则、规划、搜索、推理</span></div>
+            <div class="venn-ml"><b>机器学习</b><span>分类、回归、聚类</span></div>
+            <div class="venn-dl"><b>深度学习</b><span>大模型、视觉网络</span></div>
+          </div>
+          <h3>四类研究视角</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>视角</th><th>关注点</th><th>典型代表</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>像人一样思考</td><td>认知过程、推理机制</td><td>认知建模</td></tr>
+                <tr><td>像人一样行动</td><td>行为是否与人类不可区分</td><td>图灵测试</td></tr>
+                <tr><td>理性思考</td><td>推理是否符合逻辑</td><td>逻辑学、概率论</td></tr>
+                <tr><td>理性行动</td><td>是否在环境中最大化目标</td><td>理性智能体</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout exam">
+            <strong>易混点</strong>
+            <p>“AI 等于深度学习”是错误的。AI 是总称，ML 是子集，DL 又是 ML 的子集；规则系统可以属于 AI，但不一定属于 ML。</p>
+          </div>
+        </section>
+
+        <section id="agents" class="chapter">
+          <p class="chapter-kicker">02 · 智能体</p>
+          <h2>感知环境，选择动作</h2>
+          <p>
+            智能体（agent）通过传感器感知环境，通过执行器作用于环境。
+            理性智能体在每个时刻选择能使<b>期望性能</b>最大的动作，但受先验知识、经验和计算能力限制。
+          </p>
+          <div class="formula-card">
+            <span class="formula-label">理性智能体</span>
+            <p class="formula">a<sup>*</sup> = arg max<sub>a</sub> E[U(outcome(a, e)) | percept, knowledge]</p>
+            <p>动作的好坏取决于其在环境中的结果，而不只看当前感知。</p>
+          </div>
+          <h3>PEAS 框架</h3>
+          <div class="peas">
+            <div><b>P</b><strong>Performance</strong><span>性能指标</span></div>
+            <div><b>E</b><strong>Environment</strong><span>环境</span></div>
+            <div><b>A</b><strong>Actuators</strong><span>执行器</span></div>
+            <div><b>S</b><strong>Sensors</strong><span>传感器</span></div>
+          </div>
+          <p class="example"><b>例：扫地机器人。</b>性能是清洁率与能耗；环境是家庭地面；执行器是轮子与吸尘器；传感器是摄像头、碰撞与电量传感器。</p>
+          <h3>环境性质决定算法选择</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>属性</th><th>含义</th><th>设计影响</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>完全 / 部分可观测</td><td>能否看到完整状态</td><td>部分可观测需记忆或信念状态</td></tr>
+                <tr><td>确定性 / 随机性</td><td>动作结果是否确定</td><td>随机环境适合概率推理</td></tr>
+                <tr><td>静态 / 动态</td><td>环境是否在决策时变化</td><td>动态环境强调实时性</td></tr>
+                <tr><td>离散 / 连续</td><td>状态、时间、动作的取值形式</td><td>连续空间常需采样或梯度方法</td></tr>
+                <tr><td>单智能体 / 多智能体</td><td>是否有其他决策者</td><td>多智能体引入合作或竞争</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="memory-rule">
+            <span>记忆口诀</span>
+            <p>“感知给信息，知识做推断，决策选动作，反馈改策略。”</p>
+          </div>
+        </section>
+
+        <section id="search" class="chapter">
+          <p class="chapter-kicker">03 · 搜索与规划</p>
+          <h2>把问题看成状态空间</h2>
+          <p>
+            搜索问题通常由初始状态、动作、转移模型、目标测试和路径代价组成。
+            搜索树中的节点代表路径，不是环境状态本身；这一点在出现环路时尤其重要。
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>算法</th><th>策略</th><th>完备性</th><th>最优性</th><th>时间复杂度</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>BFS</td><td>逐层扩展</td><td>是*</td><td>单位代价下是</td><td>O(b<sup>d</sup>)</td></tr>
+                <tr><td>DFS</td><td>深入到底</td><td>否（无限分支）</td><td>否</td><td>O(b<sup>m</sup>)</td></tr>
+                <tr><td>UCS</td><td>按 g(n) 最小</td><td>是*</td><td>是</td><td>取决于代价</td></tr>
+                <tr><td>Greedy</td><td>按 h(n) 最小</td><td>否</td><td>否</td><td>取决于启发式</td></tr>
+                <tr><td>A*</td><td>按 f(n)=g(n)+h(n)</td><td>是*</td><td>h 可容许时是</td><td>取决于启发式</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="fine-print">* 假设分支因子有限、代价为正，且存在可达目标。</p>
+          <div class="formula-card">
+            <span class="formula-label">A* 评价函数</span>
+            <p class="formula">f(n) = g(n) + h(n)</p>
+            <p><b>g(n)</b>：从起点到 n 的实际代价；<b>h(n)</b>：从 n 到目标的估计代价。</p>
+          </div>
+          <div class="two-column">
+            <div class="mini-card">
+              <h3>可容许 heuristic</h3>
+              <p>对所有节点都有 h(n) ≤ h*(n)，即从不高估真实剩余代价。树搜索 A* 可保证最优。</p>
+            </div>
+            <div class="mini-card">
+              <h3>一致 heuristic</h3>
+              <p>对每条边 (n,n′) 有 h(n) ≤ c(n,n′) + h(n′)。一致性更强，可避免重复扩展节点。</p>
+            </div>
+          </div>
+          <div class="worked-example">
+            <p class="worked-label">例题：为什么 A* 展开目标即可停止？</p>
+            <p>若 h 可容许，则目标节点的 f 值等于真实路径代价。任何未展开节点的 f 值都是完成该路径后总代价的下界，因此不可能找到更便宜的解。</p>
+          </div>
+          <h3>局部搜索与优化</h3>
+          <p>
+            当目标是找到“足够好的状态”而不是一条路径时，可使用爬山法、模拟退火或遗传算法。
+            它们通常占用很少内存，但不保证最优，且可能陷入局部最优。
+          </p>
+        </section>
+
+        <section id="games" class="chapter">
+          <p class="chapter-kicker">04 · 博弈与约束</p>
+          <h2>在对手与环境规则下决策</h2>
+          <p>
+            两人零和博弈可写成最小最大搜索：我方最大化效用，对手最小化效用。
+            α-β 剪枝不改变结果，却能跳过不可能影响根节点决策的分支。
+          </p>
+          <div class="formula-card">
+            <span class="formula-label">Minimax 递推</span>
+            <p class="formula">V(s) = max<sub>a</sub> V(child(s,a)) &nbsp;或&nbsp; V(s) = min<sub>a</sub> V(child(s,a))</p>
+            <p>在概率环境或随机博弈中，将 max/min 对应层替换为期望值。</p>
+          </div>
+          <div class="algorithm">
+            <p class="algorithm-title">α-β 搜索的剪枝直觉</p>
+            <ol>
+              <li>α 是 MAX 当前能保证的最好下界。</li>
+              <li>β 是 MIN 当前能保证的最好上界。</li>
+              <li>一旦 α ≥ β，该分支不会影响祖先选择，可以立即剪掉。</li>
+            </ol>
+          </div>
+          <h3>约束满足问题（CSP）</h3>
+          <p>
+            CSP 由变量、值域和约束组成。回溯搜索的思想是“尽早检查约束”：
+            每次选择变量与值后，立即删除与约束冲突的候选。
+          </p>
+          <div class="concept-grid compact">
+            <div class="concept-card"><h3>MRV</h3><p>优先选择剩余合法值最少的变量。</p></div>
+            <div class="concept-card"><h3>度启发式</h3><p>优先选择约束最多、影响最大的变量。</p></div>
+            <div class="concept-card"><h3>前向检查</h3><p>赋值后提前删去邻居不再合法的取值。</p></div>
+          </div>
+          <div class="callout exam">
+            <strong>考试提示</strong>
+            <p>莫把“剪枝”理解为“近似”。α-β 剪枝与 Minimax 在理想条件下给出完全相同的结果；剪掉的只是已证明无关的分支。</p>
+          </div>
+        </section>
+
+        <section id="knowledge" class="chapter">
+          <p class="chapter-kicker">05 · 知识与逻辑</p>
+          <h2>让机器显式地知道什么</h2>
+          <p>
+            知识表示把现实世界中的对象、关系与规则转换成机器可处理的结构。
+            逻辑的优点是可解释、可验证；代价是需要人工建模，且难以覆盖开放世界。
+          </p>
+          <div class="logic-stack">
+            <div><span>命题逻辑</span><p>以完整命题为最小单位：P → Q</p></div>
+            <div><span>一阶逻辑</span><p>加入对象、谓词与量词：∀x Student(x) → Learn(x)</p></div>
+            <div><span>知识图谱</span><p>以实体和关系构成三元组：(北京, 位于, 中国)</p></div>
+          </div>
+          <h3>常用等价式</h3>
+          <div class="cheats">
+            <code>P → Q ≡ ¬P ∨ Q</code>
+            <code>¬(P ∧ Q) ≡ ¬P ∨ ¬Q</code>
+            <code>P ↔ Q ≡ (P → Q) ∧ (Q → P)</code>
+            <code>∀x P(x) ≡ ¬∃x ¬P(x)</code>
+          </div>
+          <h3>前向与反向推理</h3>
+          <div class="two-column">
+            <div class="mini-card">
+              <h3>前向推理</h3>
+              <p>从已知事实出发，反复触发规则，直到得到目标或无法继续。适合数据驱动场景。</p>
+            </div>
+            <div class="mini-card">
+              <h3>反向推理</h3>
+              <p>从目标出发寻找能推出它的规则，再递归证明前提。适合目标明确的问题。</p>
+            </div>
+          </div>
+          <p class="example"><b>例子：</b>已知“所有选修 AI 的学生都要完成项目”“小明选修 AI”，可推出“小明要完成项目”。前向推理先触发规则，反向推理先检查目标。</p>
+        </section>
+
+        <section id="probability" class="chapter">
+          <p class="chapter-kicker">06 · 不确定性</p>
+          <h2>用概率表达“不知道”</h2>
+          <p>
+            现实环境往往部分可观测、带噪声或信息不完整。概率方法不追求绝对真假，而是维护每个假设的置信度，
+            在新证据到来时更新。
+          </p>
+          <div class="formula-grid">
+            <div class="formula-card">
+              <span class="formula-label">条件概率</span>
+              <p class="formula">P(A|B) = P(A,B) / P(B)</p>
+              <p>当 P(B) &gt; 0 时成立。</p>
+            </div>
+            <div class="formula-card">
+              <span class="formula-label">贝叶斯公式</span>
+              <p class="formula">P(H|E) = P(E|H)P(H) / P(E)</p>
+              <p>后验概率正比于似然乘以先验。</p>
+            </div>
+            <div class="formula-card">
+              <span class="formula-label">全概率公式</span>
+              <p class="formula">P(E) = Σ<sub>h</sub> P(E|H=h)P(H=h)</p>
+              <p>适用于假设 H 构成互斥且完备的事件集。</p>
+            </div>
+            <div class="formula-card">
+              <span class="formula-label">条件独立</span>
+              <p class="formula">P(A,B|C) = P(A|C)P(B|C)</p>
+              <p>给定 C 后，A 与 B 不再提供额外信息。</p>
+            </div>
+          </div>
+          <div class="worked-example">
+            <p class="worked-label">例题：疾病检测</p>
+            <p>
+              疾病患病率 P(D)=1%，检测灵敏度 P(+|D)=99%，假阳性率 P(+|¬D)=5%。
+              那么阳性后的患病概率为：
+            </p>
+            <p class="formula small">P(D|+) = 0.99×0.01 / (0.99×0.01 + 0.05×0.99) ≈ 16.7%</p>
+            <p><b>直觉：</b>即使检测很准，低先验也会让大量健康者产生假阳性。因此不能把 P(+|D) 与 P(D|+) 混为一谈。</p>
+          </div>
+          <h3>贝叶斯网络</h3>
+          <p>
+            贝叶斯网络是有向无环图：节点表示随机变量，边表示直接依赖。
+            每个节点的条件概率只依赖其父节点，因此联合分布可分解为
+          </p>
+          <div class="formula-card">
+            <p class="formula">P(X<sub>1</sub>,…,X<sub>n</sub>) = Π<sub>i</sub> P(X<sub>i</sub> | Parents(X<sub>i</sub>))</p>
+          </div>
+          <p>
+            这种分解既压缩了参数量，也支持在部分证据下进行推断。
+            精确推断在网络复杂时可能很困难，实践中常用变量消除、采样或变分方法。
+          </p>
+        </section>
+
+        <section id="learning" class="chapter">
+          <p class="chapter-kicker">07 · 机器学习</p>
+          <h2>从经验中改进性能</h2>
+          <p>
+            学习问题的核心不是“记住训练集”，而是在未见数据上表现良好，也就是获得泛化能力。
+            数据通常分为训练集、验证集和测试集，测试集应只在最终评估时使用。
+          </p>
+          <div class="learning-types">
+            <div>
+              <span class="tag blue">监督学习</span>
+              <h3>有标签</h3>
+              <p>分类预测离散类别，回归预测连续值。</p>
+            </div>
+            <div>
+              <span class="tag green">无监督学习</span>
+              <h3>无标签</h3>
+              <p>发现聚类、低维结构或异常模式。</p>
+            </div>
+            <div>
+              <span class="tag coral">强化学习</span>
+              <h3>延迟奖励</h3>
+              <p>通过与环境交互学习长期最优策略。</p>
+            </div>
+          </div>
+          <h3>经验风险与损失函数</h3>
+          <p>模型训练通常最小化训练样本上的平均损失：</p>
+          <div class="formula-card">
+            <p class="formula">L(θ) = (1/N) Σ<sub>i=1</sub><sup>N</sup> ℓ(f<sub>θ</sub>(x<sub>i</sub>), y<sub>i</sub>)</p>
+            <p>但真正关心的是未知数据分布上的期望损失。正则化用于抑制过度复杂的模型。</p>
+          </div>
+          <div class="formula-grid">
+            <div class="formula-card">
+              <span class="formula-label">均方误差</span>
+              <p class="formula">MSE = (1/N) Σ(y<sub>i</sub> − ŷ<sub>i</sub>)²</p>
+            </div>
+            <div class="formula-card">
+              <span class="formula-label">交叉熵</span>
+              <p class="formula">CE = −Σ<sub>k</sub> y<sub>k</sub> log ŷ<sub>k</sub></p>
+            </div>
+            <div class="formula-card">
+              <span class="formula-label">L2 正则</span>
+              <p class="formula">L<sub>reg</sub> = L + λ‖θ‖²</p>
+            </div>
+            <div class="formula-card">
+              <span class="formula-label">梯度下降</span>
+              <p class="formula">θ ← θ − η∇<sub>θ</sub>L(θ)</p>
+            </div>
+          </div>
+          <h3>偏差—方差权衡</h3>
+          <div class="bias-variance">
+            <div>
+              <b>欠拟合</b>
+              <p>训练误差和验证误差都高。模型太简单或特征不足。</p>
+              <span>解决：增加模型能力、特征或训练时间。</span>
+            </div>
+            <div class="balance-line"><span>最佳复杂度</span></div>
+            <div>
+              <b>过拟合</b>
+              <p>训练误差很低，但验证误差高。模型记住了训练集的噪声。</p>
+              <span>解决：正则化、早停、数据增强、更多数据。</span>
+            </div>
+          </div>
+          <h3>分类评价指标</h3>
+          <div class="formula-grid">
+            <div class="formula-card">
+              <span class="formula-label">精确率</span>
+              <p class="formula">Precision = TP / (TP + FP)</p>
+              <p>预测为正的样本里，有多少真的为正。</p>
+            </div>
+            <div class="formula-card">
+              <span class="formula-label">召回率</span>
+              <p class="formula">Recall = TP / (TP + FN)</p>
+              <p>真正的正样本里，有多少被找出来。</p>
+            </div>
+            <div class="formula-card">
+              <span class="formula-label">F1</span>
+              <p class="formula">F1 = 2PR / (P + R)</p>
+              <p>精确率与召回率的调和平均。</p>
+            </div>
+          </div>
+          <div class="callout exam">
+            <strong>为何不使用准确率？</strong>
+            <p>在类别极不平衡时，全部预测为多数类也可能有很高准确率。例如 99% 样本为负类，全猜负类准确率就是 99%，却没有识别能力。</p>
+          </div>
+        </section>
+
+        <section id="deep-learning" class="chapter">
+          <p class="chapter-kicker">08 · 深度学习</p>
+          <h2>用多层网络学习表示</h2>
+          <p>
+            人工神经元先做线性组合，再经过非线性激活函数。堆叠多层后，网络可以从前到后学习从低层模式到高层语义的表示。
+          </p>
+          <div class="neural-net" aria-label="神经网络示意图">
+            <div class="layer">
+              <span></span><span></span><span></span><small>输入</small>
+            </div>
+            <div class="layer">
+              <span></span><span></span><span></span><span></span><small>隐藏层</small>
+            </div>
+            <div class="layer">
+              <span></span><span></span><span></span><small>输出</small>
+            </div>
+          </div>
+          <div class="formula-card">
+            <span class="formula-label">单层前向计算</span>
+            <p class="formula">z = Wx + b &nbsp;&nbsp; a = σ(z)</p>
+            <p>没有非线性激活时，多层线性变换仍等价于单层线性变换。</p>
+          </div>
+          <h3>反向传播</h3>
+          <p>
+            反向传播利用链式法则计算损失对每个参数的梯度。一次前向传播得到预测和损失，
+            一次反向传播得到梯度，优化器再更新参数。
+          </p>
+          <div class="formula-card">
+            <span class="formula-label">链式法则</span>
+            <p class="formula">∂L/∂w = (∂L/∂a) · (∂a/∂z) · (∂z/∂w)</p>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>问题</th><th>常见原因</th><th>常用处理</th></tr></thead>
+              <tbody>
+                <tr><td>梯度消失</td><td>深层连乘让梯度趋近 0</td><td>ReLU、残差连接、归一化</td></tr>
+                <tr><td>梯度爆炸</td><td>梯度逐层放大</td><td>梯度裁剪、合理初始化</td></tr>
+                <tr><td>训练过快过拟合</td><td>模型容量相对数据过大</td><td>Dropout、数据增强、早停</td></tr>
+                <tr><td>内部协变量偏移</td><td>各层输入分布随训练变化</td><td>BatchNorm / LayerNorm</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>CNN 与 Transformer</h3>
+          <div class="two-column">
+            <div class="mini-card">
+              <h3>卷积神经网络 CNN</h3>
+              <p>利用局部连接、权重共享和池化处理网格数据。卷积核在不同位置共享参数，大幅减少参数量并保留空间结构。</p>
+            </div>
+            <div class="mini-card">
+              <h3>Transformer</h3>
+              <p>使用自注意力让序列中任意位置直接交换信息。位置编码补充顺序信息，多头注意力从不同子空间建模关系。</p>
+            </div>
+          </div>
+          <div class="formula-card">
+            <span class="formula-label">缩放点积注意力</span>
+            <p class="formula">Attention(Q,K,V) = softmax(QKᵀ / √d<sub>k</sub>) V</p>
+            <p>Q/K 决定“关注哪里”，V 提供被聚合的信息；缩放避免点积数值过大导致 softmax 饱和。</p>
+          </div>
+        </section>
+
+        <section id="llm" class="chapter">
+          <p class="chapter-kicker">09 · 自然语言与大模型</p>
+          <h2>预测下一个 token，为什么能对话？</h2>
+          <p>
+            语言模型学习文本序列的概率分布。自回归模型根据前文预测下一个 token：
+          </p>
+          <div class="formula-card">
+            <p class="formula">P(x<sub>1</sub>,…,x<sub>T</sub>) = Π<sub>t=1</sub><sup>T</sup> P(x<sub>t</sub> | x<sub>&lt;t</sub>)</p>
+            <p>当模型、数据和规模足够大时，下一 token 预测会促使模型学习语法、事实关联、推理模式与任务格式。</p>
+          </div>
+          <h3>从预训练到对齐</h3>
+          <div class="timeline">
+            <div><span>1</span><b>预训练</b><p>在海量文本上学习语言与世界知识。</p></div>
+            <div><span>2</span><b>指令微调</b><p>学习理解并遵循任务指令。</p></div>
+            <div><span>3</span><b>偏好对齐</b><p>让回答更有帮助、真实、安全。</p></div>
+            <div><span>4</span><b>推理部署</b><p>结合工具、检索和约束完成实际任务。</p></div>
+          </div>
+          <h3>提示词的有效组成</h3>
+          <div class="prompt-anatomy">
+            <div><small>角色与目标</small><p>明确要完成什么，以及成功的标准。</p></div>
+            <div><small>上下文</small><p>提供必要事实、受众、约束与参考材料。</p></div>
+            <div><small>输出格式</small><p>规定结构、长度、语言和验收方式。</p></div>
+            <div><small>示例与检查</small><p>用少量示例说明边界，并要求自查。</p></div>
+          </div>
+          <div class="callout insight">
+            <strong>重要边界</strong>
+            <p>大模型流畅不等于事实正确。模型可能“幻觉”不存在的文献、数据或引用；高风险领域必须检索证据、核对来源并保留人工复核。</p>
+          </div>
+          <h3>RAG：检索增强生成</h3>
+          <ol class="steps">
+            <li>把可信资料切块并转换为向量索引。</li>
+            <li>根据问题检索最相关的文本片段。</li>
+            <li>将片段与问题一起放入上下文，让模型基于证据回答。</li>
+            <li>输出引用并评估答案是否被证据支持。</li>
+          </ol>
+        </section>
+
+        <section id="ethics" class="chapter">
+          <p class="chapter-kicker">10 · 可信人工智能</p>
+          <h2>系统有效，还应当可靠且公平</h2>
+          <p>
+            AI 系统的风险来自数据、模型、部署环境和人的使用方式。
+            可信 AI 不是训练结束后的附加检查，而应贯穿需求、数据、训练、评估与上线后的监控。
+          </p>
+          <div class="risk-grid">
+            <div><b>公平性</b><p>不同群体是否承受系统性不利影响？评估指标是否覆盖少数群体？</p></div>
+            <div><b>稳健性</b><p>输入扰动、分布变化或恶意攻击下，模型是否仍可靠？</p></div>
+            <div><b>隐私</b><p>训练与推理是否最小化个人信息，模型是否会泄露敏感数据？</p></div>
+            <div><b>可解释性</b><p>受影响者能否理解决定依据，开发者能否发现错误原因？</p></div>
+            <div><b>安全性</b><p>系统是否可被越权使用、诱导或攻击，是否设置了有效边界？</p></div>
+            <div><b>问责性</b><p>出现损害时谁负责，是否有日志、申诉与纠正机制？</p></div>
+          </div>
+          <div class="callout exam">
+            <strong>一句总结</strong>
+            <p>模型性能指标只回答“平均效果如何”，可信性还要求我们追问“对谁有效、何时失效、失败后怎么办”。</p>
+          </div>
+        </section>
+
+        <section id="review" class="chapter review-section">
+          <p class="chapter-kicker">复习</p>
+          <h2>把它们串起来</h2>
+          <div class="review-grid">
+            <div>
+              <h3>18 个关键公式</h3>
+              <ul class="formula-list">
+                <li>理性动作：最大化期望效用</li>
+                <li>Uniform Cost：按 g(n) 扩展</li>
+                <li>A*：f(n) = g(n) + h(n)</li>
+                <li>可容许：h(n) ≤ h*(n)</li>
+                <li>一致：h(n) ≤ c(n,n′) + h(n′)</li>
+                <li>Minimax：MAX 取最大，MIN 取最小</li>
+                <li>Bayes：P(H|E) ∝ P(E|H)P(H)</li>
+                <li>全概率：P(E)=ΣP(E|H)P(H)</li>
+                <li>贝叶斯网络联合分布分解</li>
+                <li>经验风险最小化</li>
+                <li>梯度下降参数更新</li>
+                <li>Precision / Recall / F1</li>
+                <li>偏差—方差权衡</li>
+                <li>前向传播 z=Wx+b</li>
+                <li>链式法则与反向传播</li>
+                <li>交叉熵损失</li>
+                <li>缩放点积注意力</li>
+                <li>自回归语言模型概率分解</li>
+              </ul>
+            </div>
+            <div>
+              <h3>考试答题模板</h3>
+              <ol class="answer-template">
+                <li><b>定义</b>：用一句话说清概念。</li>
+                <li><b>表示</b>：写出状态、变量、数据或概率模型。</li>
+                <li><b>方法</b>：说明算法步骤与关键假设。</li>
+                <li><b>比较</b>：指出复杂度、最优性或适用条件。</li>
+                <li><b>边界</b>：补充失败情况与改进方向。</li>
+              </ol>
+              <div class="exam-note">
+                <b>不要只背名词。</b>
+                <p>考试更常问“为什么”“在什么条件下”“如何选择”。能说明假设，往往比罗列算法名称更重要。</p>
+              </div>
+            </div>
+          </div>
+          <h3>24 道自测题</h3>
+          <p class="quiz-intro">点击问题查看参考答案。</p>
+          <div class="quiz" id="quiz-list">
+            <details><summary>1. AI、ML、DL 的关系是什么？</summary><p>AI 是总领域；ML 是 AI 中从数据改进模型的子领域；DL 是 ML 中使用多层神经网络的子领域。</p></details>
+            <details><summary>2. 理性智能体一定知道最优动作吗？</summary><p>不一定。理性是按可获得信息和计算能力做最佳期望决策，不等于拥有全知能力。</p></details>
+            <details><summary>3. PEAS 分别代表什么？</summary><p>Performance、Environment、Actuators、Sensors。</p></details>
+            <details><summary>4. 部分可观测环境为什么需要记忆？</summary><p>因为当前感知不足以确定环境状态，需要使用历史信息维护信念状态。</p></details>
+            <details><summary>5. BFS 一定最优吗？</summary><p>在每步代价相同且分支因子有限时，BFS 能找到最少动作数的解；状态空间无限时不保证完备。</p></details>
+            <details><summary>6. A* 与 Greedy Best-First 的关键区别？</summary><p>A* 同时考虑已付出代价 g 和剩余估计 h；Greedy 只考虑 h。</p></details>
+            <details><summary>7. 可容许启发式为什么不会高估？</summary><p>它始终是真实剩余代价的下界，因此 A* 不会过早否定真实最优解。</p></details>
+            <details><summary>8. 一致启发式一定可容许吗？</summary><p>在通常满足 h(goal)=0 的条件下，一致性可推出可容许性；反过来不一定成立。</p></details>
+            <details><summary>9. 为什么局部搜索内存占用小？</summary><p>它通常只保存当前状态和少量邻居，不保存完整搜索树。</p></details>
+            <details><summary>10. α-β 剪枝会让 Minimax 找错解吗？</summary><p>不会。它只剪掉已被证明不可能改变父节点选择的子树。</p></details>
+            <details><summary>11. CSP 中 MRV 是什么？</summary><p>Minimum Remaining Values，优先选择合法取值最少的变量。</p></details>
+            <details><summary>12. 命题逻辑与一阶逻辑的主要区别？</summary><p>一阶逻辑加入对象、谓词和量词，可表达“所有”“存在”以及对象间关系。</p></details>
+            <details><summary>13. P(A|B) 与 P(B|A) 相同吗？</summary><p>通常不同。贝叶斯公式正是二者之间的换算关系。</p></details>
+            <details><summary>14. 低先验为什么可能压低阳性后概率？</summary><p>低患病率会产生大量健康人；即使假阳性率不高，其绝对数量也可能超过真阳性。</p></details>
+            <details><summary>15. 条件独立如何帮助贝叶斯网络？</summary><p>它允许联合分布按父节点分解，减少参数数量与推断复杂度。</p></details>
+            <details><summary>16. 训练误差低就说明模型好吗？</summary><p>不一定。模型可能过拟合，必须看独立验证集和测试集上的泛化表现。</p></details>
+            <details><summary>17. 过拟合与欠拟合如何区分？</summary><p>过拟合训练误差低、验证误差高；欠拟合通常两者都高。</p></details>
+            <details><summary>18. 为什么类别不平衡时准确率可能误导？</summary><p>多数类占比很高时，全预测多数类也能获得高准确率，却没有识别少数类的能力。</p></details>
+            <details><summary>19. 没有激活函数的多层线性网络能表达非线性吗？</summary><p>不能。多层线性变换组合仍是线性变换。</p></details>
+            <details><summary>20. 反向传播计算的是什么？</summary><p>损失函数对各层参数的梯度，本质是链式法则的高效组织。</p></details>
+            <details><summary>21. 卷积的权重共享有什么作用？</summary><p>减少参数数量，并让同一特征检测器能识别图像不同位置的模式。</p></details>
+            <details><summary>22. 注意力为什么需要 √d 缩放？</summary><p>防止维度大时点积方差过大，使 softmax 进入饱和区、梯度变小。</p></details>
+            <details><summary>23. 大模型幻觉的本质风险是什么？</summary><p>模型优化目标是生成高概率文本，而不是自动保证事实为真，因此可能生成流畅但虚构的内容。</p></details>
+            <details><summary>24. RAG 为什么不能彻底消除幻觉？</summary><p>检索可能缺失或包含错误资料，模型也可能错误使用证据；仍需引用核验与端到端评估。</p></details>
+          </div>
+          <div class="footer-cta">
+            <div>
+              <p class="eyebrow">NEXT STEP</p>
+              <h3>用问题驱动下一轮复习</h3>
+              <p>每章先回答“它解决什么问题、依赖什么假设、失败时怎么办”，比逐字背定义更有效。</p>
+            </div>
+            <a class="button primary" href="#top">回到顶部 ↑</a>
+          </div>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>人工智能导论课程笔记 · 使用静态 HTML 构建，可直接发布到 GitHub Pages</p>
+    <p>最后更新：2026-12-07</p>
+  </footer>
+
+  <dialog id="note-dialog" class="note-dialog">
+    <form id="note-form" class="note-form">
+      <div class="dialog-heading">
+        <div>
+          <p class="chapter-kicker">个人笔记</p>
+          <h2 id="note-dialog-title">新建笔记</h2>
+        </div>
+        <button id="close-note-dialog" class="dialog-close" type="button" aria-label="关闭笔记编辑器">×</button>
+      </div>
+      <input id="note-id" type="hidden">
+      <label class="form-field">
+        <span>标题</span>
+        <input id="note-title" type="text" maxlength="120" required placeholder="例如：A* 搜索的可容许性">
+      </label>
+      <div class="form-row">
+        <label class="form-field">
+          <span>分类</span>
+          <select id="note-category">
+            <option value="课堂笔记">课堂笔记</option>
+            <option value="概念卡片">概念卡片</option>
+            <option value="例题">例题</option>
+            <option value="复习清单">复习清单</option>
+            <option value="项目想法">项目想法</option>
+            <option value="其他">其他</option>
+          </select>
+        </label>
+        <label class="form-field">
+          <span>标签</span>
+          <input id="note-tags" type="text" maxlength="120" placeholder="用逗号分隔，例如：搜索, A*">
+        </label>
+      </div>
+      <label class="form-field">
+        <span>正文</span>
+        <textarea id="note-content" rows="13" required placeholder="记录概念、推导、例题、疑问或复习重点…&#10;&#10;提示：换行会原样保留。"></textarea>
+      </label>
+      <p class="form-hint">快捷键：<kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>Enter</kbd> 保存</p>
+      <div class="dialog-actions">
+        <button id="delete-note-button" class="button danger-button" type="button" hidden>删除笔记</button>
+        <span class="dialog-spacer"></span>
+        <button id="cancel-note-button" class="button secondary" type="button">取消</button>
+        <button class="button primary" type="submit">保存笔记</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
