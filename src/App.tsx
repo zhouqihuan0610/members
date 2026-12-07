@@ -312,7 +312,6 @@ function SiteHeader({
         <nav className="main-nav" aria-label="主导航">
           <button onClick={goHome}>作业列表</button>
           <button onClick={goToGuide}>提交指南</button>
-          <a href="ai-notes/">AI 笔记</a>
           <a
             href={repositoryUrl}
             target="_blank"
